@@ -28,7 +28,7 @@ X（旧Twitter）のような、テキストを中心にしたタイムライン
 
 機能の全体は [機能一覧](docs/feature-list.md)（F00-1〜F09-2 の24機能）を、機能ごとの詳しい決まりは [機能定義書](docs/features/README.md) を参照してください。
 
-> 数字（画像の枚数・文字数など）のうち、投稿の 280文字以外はたたき台です。[未決事項](docs/requirements.md#7-未決事項)（Q-01〜Q-18）で決めます。
+> 数字（画像の枚数・文字数など）のうち、投稿の 280文字以外はたたき台です。[未決事項](docs/requirements.md#7-未決事項)（Q-01〜Q-18。Q-16 は決定済み）で決めます。
 
 ## 目次
 
@@ -223,7 +223,7 @@ cd ..
 | 1 | データベースを起動する | `docker compose up -d` | ルート |
 | 2 | サーバーを起動する（開発用の設定） | `./gradlew bootRun --args='--spring.profiles.active=dev'` | `backend` |
 | 3 | 画面を起動する | `npm run dev` | `frontend` |
-| 4 | ブラウザで開く | 「ポートのルール」で決めた画面の URL | － |
+| 4 | ブラウザで開く | http://localhost:5174 | － |
 
 ### 3. 停止する
 
@@ -232,17 +232,19 @@ cd ..
 | 画面・サーバー | それぞれのターミナルで `Ctrl + C` |
 | データベース | ルートで `docker compose down`（データは残ります） |
 
-## ポートのルール（予定）
+## ポートのルール
 
-ポートはまだ決めていません（[Q-16](docs/requirements.md#7-未決事項)）。
+ほかのアプリと同時に動かしてもぶつからない番号にしています（[Q-16](docs/requirements.md#7-未決事項) で決定）。Taskmanagement は 5173・8080・5432、家計簿アプリは 3000・8081 を使うので、サーバーは 8082 にしています。
 
-| 役割 | Taskmanagement と同じにする場合 | ずらす場合（ドキュメントのたたき台） |
+| 役割 | ポート | URL |
 |---|---|---|
-| 画面（Vite） | 5173 | 5174 |
-| サーバー（Spring Boot） | 8080 | 8081 |
-| データベース（PostgreSQL） | 5432 | 5433 |
+| 画面（Vite） | 5174 | http://localhost:5174 |
+| サーバー（Spring Boot） | 8082 | http://localhost:8082/api |
+| データベース（PostgreSQL） | 5433 | localhost:5433（Docker。コンテナの中では 5432） |
 
-> **注意**：Taskmanagement からコピーした Claude Code のフック（`.claude/hooks/guard-ports.py`）とスキル（`start-servers`）は、いまは **5173・8080** を決められたポートとして扱い、そのポートを使っているプロセスを自動で止めます。Taskmanagement を同時に動かしていると、そちらが止まります。ポートを決めたら、フック・スキル・このドキュメントをそろえて直します。
+- ポートは設定ファイルで固定します（起動のコマンドでは指定しません）
+- 別のポートでは起動しません。サーバーの CORS で許可するのは 5174 だけで、画面が呼ぶ API の URL も 8082 に決めているためです
+- Claude Code のフック（`.claude/hooks/guard-ports.py`）が、5174・8082 以外での起動を止め、そのポートを使っているプロセスを止めてから起動させます。詳しくは [CLAUDE.md](CLAUDE.md) の「サーバーの起動とポートのルール」を参照してください
 
 ## 設定（予定）
 
@@ -308,17 +310,18 @@ SNS-Application/
 
 ## Claude Code の設定
 
-Taskmanagement の `.claude` フォルダ（Git に入れている4ファイル）を、そのまま転用しています。
+Taskmanagement の `CLAUDE.md` と `.claude` フォルダ（Git に入れている4ファイル）を転用し、ポートなどをこのアプリに合わせています。
 
 | ファイル | 内容 |
 |---|---|
+| [CLAUDE.md](CLAUDE.md) | Claude Code が守るルール（Git / GitHub の運用、サーバーの起動とポート） |
 | [.claude/settings.json](.claude/settings.json) | 下の2つのフックの登録、docker と gh の PATH の設定、docker の一部のコマンドの許可 |
 | [.claude/hooks/guard-git.py](.claude/hooks/guard-git.py) | main ブランチでの commit と push、main 宛ての push、ルールに合わない名前のブランチの作成を止める |
-| [.claude/hooks/guard-ports.py](.claude/hooks/guard-ports.py) | 画面とサーバーを決められたポート（いまは 5173・8080）以外で起動するのを止め、ポートを使っているプロセスを止めてから起動させる |
-| [.claude/skills/start-servers/SKILL.md](.claude/skills/start-servers/SKILL.md) | データベース・サーバー・画面の起動の手順（いまは Taskmanagement の内容のまま） |
+| [.claude/hooks/guard-ports.py](.claude/hooks/guard-ports.py) | 画面とサーバーを決められたポート（5174・8082）以外で起動するのを止め、ポートを使っているプロセスを止めてから起動させる |
+| [.claude/skills/start-servers/SKILL.md](.claude/skills/start-servers/SKILL.md) | データベース・サーバー・画面を、決められたポート（5433・8082・5174）で起動する手順 |
 
 - `.claude/settings.local.json`（個人の許可設定）は転用せず、Git にも入れません
-- フックとスキルの中のポート番号・コンテナ名・確認用の URL は Taskmanagement のものです。プロジェクトを作るときに、このアプリに合わせて直します
+- スキルの起動の確認に使う API の URL は仮のものです。API 設計書ができたら直します
 
 ## 開発の進め方
 
@@ -340,7 +343,7 @@ Taskmanagement の `.claude` フォルダ（Git に入れている4ファイル�
 
 ## 未決事項
 
-いまはたたき台で書いているものが 18件あります。主なものは次のとおりです。全部は [要件定義書の「未決事項」](docs/requirements.md#7-未決事項) を参照してください。
+いまはたたき台で書いているものが 17件あります（18件のうち、Q-16 のポートは決定済み）。主なものは次のとおりです。全部は [要件定義書の「未決事項」](docs/requirements.md#7-未決事項) を参照してください。
 
 | No. | 内容 | たたき台 |
 |---|---|---|
@@ -348,7 +351,6 @@ Taskmanagement の `.claude` フォルダ（Git に入れている4ファイル�
 | Q-04 | ユーザー検索で探す項目 | ユーザーID と表示名の両方 |
 | Q-06 | 投稿の画像 | 1投稿 4枚まで、1枚 5MB まで |
 | Q-09 | 削除の仕方 | 完全に消す（投稿を消すと画像・コメント・いいねも消える） |
-| Q-16 | ポート | 5174・8081・5433（Taskmanagement とずらす） |
 | Q-17 | サーバーを AWS に置くか | 置く場合は ALB ＋ EC2 ＋ RDS |
 
 ## ドキュメント

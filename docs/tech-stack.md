@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 |---|---|
 | 文書名 | SNS風アプリ 技術スタック |
-| 版 | 1.0 |
+| 版 | 1.1 |
 | 作成日 | 2026-12-17 |
 
 ## 改訂履歴
@@ -15,6 +15,7 @@
 | 版 | 日付 | 内容 |
 |---|---|---|
 | 1.0 | 2026-12-17 | 初版を作成。Taskmanagement と同じ技術・同じ版にした |
+| 1.1 | 2026-12-17 | ポートを決定（Q-16）：画面 5174・サーバー 8082・DB 5433 |
 
 ---
 
@@ -33,12 +34,13 @@
 ```
 ブラウザ（React）       ⇄  サーバー（Spring Boot）  ⇄  データベース（PostgreSQL）
   画面の表示・操作           API（JSON）の受け付け        データの保存
-  http://localhost:5174      http://localhost:8081/api    localhost:5433（Docker）
+  http://localhost:5174      http://localhost:8082/api    localhost:5433（Docker）
                                     ⇅
                              AWS S3（画像の保存）
 ```
 
-- ポートの番号はたたき台（[Q-16](requirements.md#7-未決事項)）。Taskmanagement（5173・8080・5432）と同時に動かしてもぶつからないように、1つずつずらしている
+- ポートの番号は決定（[Q-16](requirements.md#7-未決事項)）。ほかのアプリと同時に動かしてもぶつからない番号にしている（Taskmanagement は 5173・8080・5432、家計簿アプリは 3000・8081）
+- ポートは設定ファイルで固定する（画面：`vite.config.ts` の `port: 5174` と `strictPort: true`、サーバー：`server.port=8082`、DB：`docker-compose.yml` の `"5433:5432"`）。決まりの全体は [CLAUDE.md](../CLAUDE.md) の「サーバーの起動とポートのルール」
 - Next.js（React 用のフレームワーク）は使わない（Taskmanagement と同じ）
 - AWS での置き方は [インフラ構成](infrastructure.md) を参照
 
@@ -124,6 +126,6 @@ Taskmanagement と同じ手順にする予定。プロジェクトを作った�
 | 1 | データベースを起動する | `docker compose up -d` | ルート |
 | 2 | サーバーを開発用の設定で起動する | `./gradlew bootRun --args='--spring.profiles.active=dev'` | `backend` |
 | 3 | 画面を起動する | `npm run dev` | `frontend` |
-| 4 | ブラウザで開く | `http://localhost:5174`（たたき台） | － |
+| 4 | ブラウザで開く | `http://localhost:5174` | － |
 
 - 開発中に S3 を使うための AWS の認証情報（アクセスキーなど）は、パソコンの `~/.aws` か環境変数で渡し、プロジェクトのフォルダには置かない

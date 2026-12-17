@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 |---|---|
 | 文書名 | SNS風アプリ インフラ構成 |
-| 版 | 1.0 |
+| 版 | 1.1 |
 | 作成日 | 2026-12-17 |
 
 ## 改訂履歴
@@ -15,6 +15,7 @@
 | 版 | 日付 | 内容 |
 |---|---|---|
 | 1.0 | 2026-12-17 | 初版を作成（S3 は決定、ALB・EC2・RDS は前提として記載） |
+| 1.1 | 2026-12-17 | ポートを決定（Q-16）：ローカルは画面 5174・サーバー 8082・DB 5433、EC2 のサーバーも 8082 |
 
 ---
 
@@ -56,7 +57,7 @@ flowchart LR
     end
 
     User -- "HTTPS（443）" --> ALB
-    ALB -- "HTTP（8080）" --> EC2
+    ALB -- "HTTP（8082）" --> EC2
     EC2 -- "PostgreSQL（5432）" --> RDS
     EC2 -- "IAM ロールで操作" --> S3EP --> S3
     EC2 -. "OS の更新など" .-> NAT
@@ -106,7 +107,7 @@ flowchart LR
 | 対象 | 受け付ける通信 | 送り元 |
 |---|---|---|
 | ALB | HTTPS（443）。HTTP（80）は HTTPS に移す | インターネット全体 |
-| EC2 | HTTP（8080） | ALB のセキュリティグループだけ |
+| EC2 | HTTP（8082） | ALB のセキュリティグループだけ |
 | RDS | PostgreSQL（5432） | EC2 のセキュリティグループだけ |
 
 - EC2 にログインして作業するときは、SSH の入口を開けずに、AWS の Session Manager（ブラウザから安全にログインするしくみ）を使う（たたき台）
@@ -149,7 +150,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     Browser["ブラウザ"] -- "http://localhost:5174" --> Vite["画面（Vite の開発サーバー）"]
-    Browser -- "http://localhost:8081/api" --> Boot["サーバー（Spring Boot）"]
+    Browser -- "http://localhost:8082/api" --> Boot["サーバー（Spring Boot）"]
     Boot -- "localhost:5433" --> DB[("PostgreSQL 18<br/>Docker")]
     Boot -- "AWS の認証情報（~/.aws）" --> S3[("S3 バケット<br/>開発用")]
     Browser -- "署名付き URL で画像を読む" --> S3
@@ -157,7 +158,7 @@ flowchart LR
 
 | 項目 | 内容 |
 |---|---|
-| 画面・サーバー・DB | 自分のパソコンで動かす（ポートはたたき台。[Q-16](requirements.md#7-未決事項)） |
+| 画面・サーバー・DB | 自分のパソコンで動かす（ポートは画面 5174・サーバー 8082・DB 5433 に決定。[Q-16](requirements.md#7-未決事項)） |
 | S3 | 開発用のバケットを1つ作って使う（本番用とは分ける）。作る前に費用を確認する |
 | S3 の認証情報 | 開発用の IAM ユーザー（そのバケットだけを操作できる権限）を作り、アクセスキーをパソコンの `~/.aws` に置く。プロジェクトのフォルダには置かない・コミットしない |
 
@@ -166,6 +167,5 @@ flowchart LR
 | No. | 内容 | たたき台 |
 |---|---|---|
 | [Q-13](requirements.md#7-未決事項) | 画像の受け渡し方 | アップロードはサーバー経由、表示は署名付き URL（1時間） |
-| [Q-16](requirements.md#7-未決事項) | ローカルのポート | 画面 5174・サーバー 8081・DB 5433 |
 | [Q-17](requirements.md#7-未決事項) | サーバーを AWS に置くか | 置く場合は ALB ＋ EC2 ＋ RDS |
 | [Q-18](requirements.md#7-未決事項) | AWS に置く場合の細かい構成 | 画面は EC2 の Spring Boot から配る、HTTPS を使う（独自ドメインは未決）、各1台・Single-AZ、NAT ゲートウェイは必要なときだけ作る |

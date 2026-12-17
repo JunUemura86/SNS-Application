@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Claude Code PreToolUse フック: サーバーを決められたポートでだけ起動させる。
 
-- 画面（Vite）は 5173、サーバー（Spring Boot）は 8080 で起動する
-- それ以外のポートを指定した起動（例: npm run dev -- --port 5174、
-  ./gradlew bootRun --args='--server.port=8081'）は exit 2 で止める
+- 画面（Vite）は 5174、サーバー（Spring Boot）は 8082 で起動する
+  （Taskmanagement の 5173・8080、家計簿アプリの 8081 と同時に動かしてもぶつからない番号にしている）
+- それ以外のポートを指定した起動（例: npm run dev -- --port 5173、
+  ./gradlew bootRun --args='--server.port=8080'）は exit 2 で止める
 - 起動の直前に、そのポートを使っているプロセスがあれば停止してから起動させる
 
-別のポートで起動すると、CORS の許可（5173 だけ）や API の URL（8080）と合わず、
+別のポートで起動すると、CORS の許可（5174 だけ）や API の URL（8082）と合わず、
 画面が正しく動かないため。詳しくは CLAUDE.md の「サーバーの起動とポートのルール」を参照。
 """
 import json
@@ -18,8 +19,8 @@ import subprocess
 import sys
 import time
 
-FRONTEND_PORT = 5173
-BACKEND_PORT = 8080
+FRONTEND_PORT = 5174
+BACKEND_PORT = 8082
 
 # 「別のポートを指定している」書き方
 FRONTEND_PORT_OPTION = re.compile(r"--port(?:=|\s+)['\"]?(\d+)")
