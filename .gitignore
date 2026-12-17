@@ -1,0 +1,30 @@
+# Git で管理しないファイルの一覧
+
+# Mac の Finder が自動で作るファイル（フォルダの見た目の記録）
+.DS_Store
+
+# Claude Code の個人用の設定（自分のパソコンだけの許可設定）
+.claude/settings.local.json
+
+# 環境変数（DB のパスワード・JWT の鍵・AWS の情報など）
+.env
+.env.*
+!.env.example
+
+# AWS の認証情報（プロジェクトのフォルダには置かない決まりだが、念のため）
+.aws/
+
+# Terraform（infra フォルダ。作ると決めたとき用）
+# プロバイダーのプラグイン置き場（terraform init で毎回作られる）
+.terraform/
+# state（作ったものの記録。秘密の値が入ることがある）
+*.tfstate
+*.tfstate.*
+# 変数の値（アカウント番号・自宅の IP など）。見本の .example だけは Git に入れる
+*.tfvars
+!*.tfvars.example
+# Terraform が異常終了したときの記録
+crash.log
+# plan の結果を保存したファイル（自宅の IP などが入る）
+tfplan
+*.tfplan
