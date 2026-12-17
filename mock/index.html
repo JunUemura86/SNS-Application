@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SNS風アプリ（プロトタイプ）</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--
+    SNS風アプリのプロトタイプ（モック）です。
+    サーバーもデータベースも使わず、データは app.js の変数にだけ持ちます。
+    ページを開き直すと、サンプルの状態に戻ります。
+    画面は URL の「#」より後ろで切り替えます（例：#/login、#/posts/1）。
+  -->
+
+  <!-- 共通ヘッダー（ログインしているときだけ表示。中身は app.js が作る） -->
+  <header id="app-header" hidden></header>
+
+  <!-- 画面の本体（中身は app.js が画面ごとに作り直す） -->
+  <main id="app-main"></main>
+
+  <!-- 重ねて表示する画面（プロフィール編集・投稿の編集・確認メッセージ・画像の拡大） -->
+  <div id="modal-root"></div>
+
+  <!-- 画面の下に数秒だけ出るお知らせ（トースト） -->
+  <div id="toast-root" aria-live="polite"></div>
+
+  <!-- サーバーがないので、エラーを試すためのデモ用パネル（中身は app.js が作る） -->
+  <details id="demo-panel"></details>
+
+  <script src="app.js"></script>
+</body>
+</html>
