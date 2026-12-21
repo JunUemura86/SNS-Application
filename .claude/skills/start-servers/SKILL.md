@@ -46,6 +46,7 @@ docker compose ps
 ```
 
 - ポートを指定するオプション（`--server.port=…`、`SERVER_PORT=…`）は付けない。ポートは `application.properties` の `server.port=8082` で決めている。
+- `backend/.env` に `JWT_SECRET` がないと、起動が止まる。作り方は README の「最初に1回だけ行うこと」を参照。鍵の値は表示しない。
 - 8082 が使われていたら、PreToolUse フック（`.claude/hooks/guard-ports.py`）が、使っているプロセスを起動の直前に自動で止める。止めたプロセスの名前と番号が表示されるので、ユーザーに伝える。
 
 ### 3. 画面（5174）
@@ -65,13 +66,13 @@ npm run dev
 
 ```
 for i in $(seq 1 60); do lsof -nP -iTCP:8082 -sTCP:LISTEN >/dev/null && break; sleep 2; done
-curl -s -o /dev/null -w "API %{http_code}\n" localhost:8082/api/
+curl -s -o /dev/null -w "API %{http_code}\n" -X POST -H 'Content-Type: application/json' -d '{}' localhost:8082/api/auth/login
 curl -s -o /dev/null -w "画面 %{http_code}\n" http://127.0.0.1:5174/
 ```
 
-- API はログインが必要なので、`401`（ログインしていない）や `404` が返っても、サーバーは動いている。`000` のときは、つながっていない。
-- 画面が `200` で、API が `000` 以外なら、ユーザーに http://localhost:5174 を開いてもらう。
-- 確認に使う API の URL は、API 設計書ができたら、ログインなしで呼べるもの（例：ログインの API）に直す。
+- ログインの API を、わざと空の内容で呼んでいる。`400`（入力のまちがい）が返れば、サーバーは正しく動いている。`000` のときは、つながっていない。
+- 画面（`frontend`）は、まだ作っていない。作るまでは、API だけを確かめる。
+- 画面が `200` で、API が `400` なら、ユーザーに http://localhost:5174 を開いてもらう。
 - 失敗したら、バックグラウンドの出力ファイルを読んで原因を伝える。別のポートで起動し直すことはしない。
 
 ## ポートが使われていたときに、自分で止める場合

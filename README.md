@@ -3,8 +3,7 @@
 X（旧Twitter）のような、テキストを中心にしたタイムライン形式の SNS です（AI Engineer コースの学習用）。
 複数のユーザーが、投稿・いいね・コメント・フォローでやり取りできます。
 
-> **いまは要件定義の段階です。** プログラムはまだありません。
-> 「セットアップと起動」「ポート」「ディレクトリ構成」などは、Taskmanagement と同じ形で作る**予定**として書いています。作ったら実際の内容に直します。
+> **いまは、サーバーの「ユーザー登録・ログイン」までできています。** 画面（`frontend`）と、投稿などの機能はまだありません。
 
 ## このアプリの特徴（X との違い）
 
@@ -28,7 +27,7 @@ X（旧Twitter）のような、テキストを中心にしたタイムライン
 
 機能の全体は [機能一覧](docs/feature-list.md)（F00-1〜F09-2 の24機能）を、機能ごとの詳しい決まりは [機能定義書](docs/features/README.md) を参照してください。
 
-> 数字（画像の枚数・文字数など）のうち、投稿の 280文字以外はたたき台です。[未決事項](docs/requirements.md#7-未決事項)（Q-01〜Q-18。Q-16 は決定済み）で決めます。
+> 数字（画像の枚数・文字数など）のうち、投稿の 280文字以外はたたき台です。[未決事項](docs/requirements.md#7-未決事項)（Q-01〜Q-18。Q-01〜Q-03・Q-16 は決定済み）で決めます。
 
 ## 目次
 
@@ -38,10 +37,10 @@ X（旧Twitter）のような、テキストを中心にしたタイムライン
 - [技術スタック](#技術スタック)
 - [システム構成](#システム構成)
 - [前提条件](#前提条件)
-- [セットアップと起動（予定）](#セットアップと起動予定)
-- [ポートのルール（予定）](#ポートのルール予定)
-- [設定（予定）](#設定予定)
-- [API の一覧（予定）](#api-の一覧予定)
+- [セットアップと起動](#セットアップと起動)
+- [ポートのルール](#ポートのルール)
+- [設定](#設定)
+- [API の一覧](#api-の一覧)
 - [ディレクトリ構成](#ディレクトリ構成)
 - [Claude Code の設定](#claude-code-の設定)
 - [開発の進め方](#開発の進め方)
@@ -74,7 +73,7 @@ X（旧Twitter）のような、テキストを中心にしたタイムライン
 | SC-10 | フォロワーの一覧 | `/users/taro_01/followers` | そのユーザーをフォローしている人 |
 | SC-11 | 確認メッセージ | （元の画面の上に重ねる） | 削除の前の確認（ブラウザの `confirm` は使わず、アプリの中に作る） |
 
-画面の枠線図・移り変わり・メッセージ（M-01〜M-21）は [画面設計書](docs/screen-design.md) を参照してください。
+画面の枠線図・移り変わり・メッセージ（M-01〜M-22）は [画面設計書](docs/screen-design.md) を参照してください。
 
 ## データの構成
 
@@ -94,7 +93,7 @@ X（旧Twitter）のような、テキストを中心にしたタイムライン
 
 ## 技術スタック
 
-**Taskmanagement と同じ技術・同じ版**を使います。
+**Taskmanagement と同じ技術・同じ版**を使います（DB の読み書きだけは、JPA ではなく MyBatis を使います）。
 
 ### フロントエンド（画面）
 
@@ -120,7 +119,8 @@ X（旧Twitter）のような、テキストを中心にしたタイムライン
 | フレームワーク | Spring Boot | 4.1.2 |
 | フレームワークの土台 | Spring Framework | 7.0.10 |
 | Web サーバー（組み込み） | Apache Tomcat | 11.0.27 |
-| DB の読み書き（JPA） | Spring Data JPA / Hibernate ORM | Spring Boot 4.1.2 に付属 / 7.4.13.Final |
+| DB の読み書き | MyBatis（mybatis-spring-boot-starter） | 4.1.0 |
+| ログインの確認・JWT | Spring Security（OAuth2 Resource Server を含む） | Spring Boot 4.1.2 に付属 |
 | 入力のチェック | Spring Boot Validation | Spring Boot 4.1.2 に付属 |
 | テーブルの管理（マイグレーション） | Flyway | 12.4.0 |
 | DB への接続（JDBC ドライバー） | PostgreSQL JDBC Driver | 42.7.14 |
@@ -142,8 +142,6 @@ Taskmanagement にない機能のために、次の部品が必要になる見�
 
 | 場所 | 部品の候補 | 必要な理由 |
 |---|---|---|
-| サーバー | Spring Security | ログインの確認、パスワードの BCrypt での変換 |
-| サーバー | JWT の部品（jjwt など） | JWT の発行と確認 |
 | サーバー | AWS SDK for Java 2.x（S3） | 画像の保存・削除、署名付き URL の作成 |
 | 画面 | React Router など | 画面ごとに URL を持つため |
 
@@ -198,9 +196,7 @@ Taskmanagement にない機能のために、次の部品が必要になる見�
 
 - 使えるブラウザ：Google Chrome・Safari・Microsoft Edge・Firefox の最新版（画面の横幅は 1024 ピクセル以上。たたき台）
 
-## セットアップと起動（予定）
-
-Taskmanagement と同じ手順にする予定です。プロジェクトを作ったら、実際の手順に直します。
+## セットアップと起動
 
 ### 1. 最初に1回だけ行うこと
 
@@ -208,12 +204,11 @@ Taskmanagement と同じ手順にする予定です。プロジェクトを作�
 git clone https://github.com/JunUemura86/SNS-Application.git
 cd SNS-Application
 
-# 画面で使う部品を取ってくる（frontend を作ったあと）
-cd frontend
-npm install
-cd ..
+# JWT（ログインの通行証）の署名に使う鍵を作り、backend/.env に書く
+echo "JWT_SECRET=$(openssl rand -base64 32)" > backend/.env
 ```
 
+- `backend/.env` は Git に入りません（見本は [backend/.env.example](backend/.env.example)）。鍵がないと、サーバーは起動しません。鍵を変えると、それまでに発行した JWT は使えなくなります
 - S3 を使うための AWS の認証情報は、パソコンの `~/.aws` に置きます（プロジェクトのフォルダには置かない・コミットしない）
 
 ### 2. 起動する（毎回）
@@ -222,8 +217,19 @@ cd ..
 |---|---|---|---|
 | 1 | データベースを起動する | `docker compose up -d` | ルート |
 | 2 | サーバーを起動する（開発用の設定） | `./gradlew bootRun --args='--spring.profiles.active=dev'` | `backend` |
-| 3 | 画面を起動する | `npm run dev` | `frontend` |
-| 4 | ブラウザで開く | http://localhost:5174 | － |
+| 3 | 画面を起動する（まだありません） | `npm run dev` | `frontend` |
+
+開発用の設定で起動すると、ユーザーが1人もいないときだけ、見本のユーザーが入ります（`taro@example.com`・`hanako@example.com`・`jiro@example.com`。パスワードはすべて `password1`）。
+
+動いているかは、ログインの API を呼んで確かめられます。
+
+```bash
+curl -X POST http://localhost:8082/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"taro@example.com","password":"password1"}'
+```
+
+書き方のチェックとテストは、データベースを起動してから、`backend` で `./gradlew check` を実行します。
 
 ### 3. 停止する
 
@@ -246,27 +252,33 @@ cd ..
 - 別のポートでは起動しません。サーバーの CORS で許可するのは 5174 だけで、画面が呼ぶ API の URL も 8082 に決めているためです
 - Claude Code のフック（`.claude/hooks/guard-ports.py`）が、5174・8082 以外での起動を止め、そのポートを使っているプロセスを止めてから起動させます。詳しくは [CLAUDE.md](CLAUDE.md) の「サーバーの起動とポートのルール」を参照してください
 
-## 設定（予定）
+## 設定
 
 | 項目 | 渡し方 |
 |---|---|
-| DB の接続情報 | 開発用は `application-dev.properties`（例の値だけ）。AWS 用は環境変数 |
-| JWT の署名の鍵 | 環境変数（Git にコミットしない） |
+| DB の接続情報 | 開発用は `application.properties`（例の値だけ）。AWS 用は環境変数 |
+| JWT の署名の鍵 | `backend/.env` か環境変数の `JWT_SECRET`（Git にコミットしない） |
 | S3 のバケット名・リージョン | 設定ファイルか環境変数 |
 | AWS の認証情報 | ローカルは `~/.aws`、AWS 上は EC2 の IAM ロール（アクセスキーをファイルに書かない） |
 
-- 開発中は `dev` プロファイルで起動し、テストデータ（ユーザー3人と、投稿・いいね・コメント・フォローを少し）を入れる予定です
+- 開発中は `dev` プロファイルで起動し、テストデータ（いまはユーザー3人。投稿などは、機能を作るときに足す）を入れます
 
-## API の一覧（予定）
+## API の一覧
 
-API 設計書は、要件定義のあとで作ります（[開発の進め方](docs/requirements.md#6-開発の進め方) の順番2）。
+| ID | 方法と URL | 内容 | JWT |
+|---|---|---|---|
+| A-01 | `POST /api/auth/signup` | ユーザー登録（続けてログインする） | 不要 |
+| A-02 | `POST /api/auth/login` | ログイン | 不要 |
+| A-03 | `GET /api/auth/me` | ログインしている本人の情報 | 必要 |
+
+送る内容・返す内容・エラーは [API 設計書](docs/api-design.md) を参照してください。
 
 - URL の始まりは `/api`、JSON でやり取りします
 - ユーザー登録とログイン以外の API は、`Authorization: Bearer <JWT>` を付けて呼びます
 
 ## ディレクトリ構成
 
-いまの構成（ドキュメントだけ）：
+いまの構成：
 
 ```
 SNS-Application/
@@ -277,7 +289,26 @@ SNS-Application/
 │   │   └── guard-ports.py            サーバーを決められたポートで起動させる
 │   └── skills/
 │       └── start-servers/SKILL.md    サーバーの起動の手順
+├── backend/                          サーバー（Spring Boot）
+│   ├── .env.example                  秘密の値の見本（.env にコピーして使う）
+│   ├── build.gradle                  使う部品と版
+│   ├── config/checkstyle/            Java の書き方のルール
+│   └── src/
+│       ├── main/java/com/example/sns/
+│       │   ├── controller/           API の受け付け
+│       │   ├── service/              処理のルール
+│       │   ├── repository/           データベースの読み書き（MyBatis）
+│       │   ├── entity/               テーブルの1行を入れるクラス
+│       │   ├── dto/                  API で送る・返すデータの形
+│       │   ├── security/             JWT の発行と確認、認可の決まり
+│       │   ├── validation/           自分で作った入力のチェック
+│       │   └── exception/            エラーの種類と、返す形
+│       ├── main/resources/
+│       │   ├── mapper/               SQL（MyBatis の XML）
+│       │   └── db/                   テーブルを作る SQL と、開発用のデータ
+│       └── test/                     テスト
 ├── docs/                             設計書
+│   ├── api-design.md                 API 設計書
 │   ├── requirements.md               要件定義書（入口）
 │   ├── feature-list.md               機能一覧
 │   ├── features/                     機能定義書（README.md が入口、F01〜F09）
@@ -287,25 +318,17 @@ SNS-Application/
 │   ├── non-functional-requirements.md 非機能要件
 │   ├── tech-stack.md                 技術スタック
 │   └── infrastructure.md             インフラ構成
+├── docker-compose.yml                データベース（PostgreSQL）の設定
 ├── .gitignore                        Git で管理しないファイルの一覧
 └── README.md                         このファイル
 ```
 
-これから作る予定（Taskmanagement と同じ形）：
+これから作る予定：
 
 ```
-├── backend/                          サーバー（Spring Boot）
-│   └── src/main/java/.../
-│       ├── controller/               API の受け付け
-│       ├── service/                  処理のルール（権限の確認など）
-│       ├── repository/               データベースの読み書き
-│       ├── entity/                   テーブルに対応するクラス
-│       ├── dto/                      API で送る・返すデータの形
-│       ├── security/                 JWT の発行と確認
-│       └── storage/                  S3 への保存・削除
+├── backend/src/main/java/com/example/sns/storage/   S3 への保存・削除
 ├── frontend/                         画面（React ＋ TypeScript）
-├── infra/                            AWS の構成（作ると決めたとき。Terraform）
-└── docker-compose.yml                データベース（PostgreSQL）の設定
+└── infra/                            AWS の構成（作ると決めたとき。Terraform）
 ```
 
 ## Claude Code の設定
@@ -321,7 +344,6 @@ Taskmanagement の `CLAUDE.md` と `.claude` フォルダ（Git に入れてい�
 | [.claude/skills/start-servers/SKILL.md](.claude/skills/start-servers/SKILL.md) | データベース・サーバー・画面を、決められたポート（5433・8082・5174）で起動する手順 |
 
 - `.claude/settings.local.json`（個人の許可設定）は転用せず、Git にも入れません
-- スキルの起動の確認に使う API の URL は仮のものです。API 設計書ができたら直します
 
 ## 開発の進め方
 
@@ -343,11 +365,10 @@ Taskmanagement の `CLAUDE.md` と `.claude` フォルダ（Git に入れてい�
 
 ## 未決事項
 
-いまはたたき台で書いているものが 17件あります（18件のうち、Q-16 のポートは決定済み）。主なものは次のとおりです。全部は [要件定義書の「未決事項」](docs/requirements.md#7-未決事項) を参照してください。
+決まっていないものが 14件あります（18件のうち、Q-01〜Q-03 と Q-16 は決定済み。Q-05 と Q-15 は一部だけ決定）。主なものは次のとおりです。全部は [要件定義書の「未決事項」](docs/requirements.md#7-未決事項) を参照してください。
 
 | No. | 内容 | たたき台 |
 |---|---|---|
-| Q-02 | JWT の細かい決まり | 有効期限 24時間、ブラウザの localStorage に保管 |
 | Q-04 | ユーザー検索で探す項目 | ユーザーID と表示名の両方 |
 | Q-06 | 投稿の画像 | 1投稿 4枚まで、1枚 5MB まで |
 | Q-09 | 削除の仕方 | 完全に消す（投稿を消すと画像・コメント・いいねも消える） |
@@ -362,8 +383,9 @@ Taskmanagement の `CLAUDE.md` と `.claude` フォルダ（Git に入れてい�
 | [要件定義書](docs/requirements.md) | 概要・X との違い・機能の要約・対象外・今後の拡張候補・開発の進め方・未決事項 |
 | [機能一覧](docs/feature-list.md) | アプリの機能（F00-1〜F09-2 の24機能） |
 | [機能定義書](docs/features/README.md) | ユースケース（UC-01〜UC-17）と共通のルール、機能ごとの定義書（F01〜F09） |
-| [画面設計書](docs/screen-design.md) | 画面（SC-01〜SC-11）の構成・移り変わり・メッセージ（M-01〜M-21） |
+| [画面設計書](docs/screen-design.md) | 画面（SC-01〜SC-11）の構成・移り変わり・メッセージ（M-01〜M-22） |
 | [ER図](docs/er-diagram.md) | データのまとまりとつながり |
+| [API 設計書](docs/api-design.md) | API の共通のルール・送る内容・返す内容・エラー |
 | [データベース設計書](docs/database-design.md) | テーブル定義・制約・インデックス・テストデータ |
 | [非機能要件](docs/non-functional-requirements.md) | 性能・信頼性・セキュリティ・使いやすさ・保守性・費用 |
 | [技術スタック](docs/tech-stack.md) | システム構成・フレームワーク・部品と版・動作環境 |

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+	ユーザー表（users）の SQL。UserRepository.java のメソッドと、id の名前で対応する。
+	値は必ず #{} で渡す（${} は入力がそのまま SQL につながり、危険なので使わない）。
+-->
+<mapper namespace="com.example.sns.repository.UserRepository">
+
+	<sql id="columns">
+		id, username, display_name, email, password_hash, bio, icon_key, created_at, updated_at
+	</sql>
+
+	<select id="findById" resultType="com.example.sns.entity.User">
+		SELECT <include refid="columns"/> FROM users WHERE id = #{id}
+	</select>
+
+	<select id="findByEmail" resultType="com.example.sns.entity.User">
+		SELECT <include refid="columns"/> FROM users WHERE email = #{email}
+	</select>
+
+	<select id="existsByUsername" resultType="boolean">
+		SELECT EXISTS (SELECT 1 FROM users WHERE username = #{username})
+	</select>
+
+	<select id="existsByEmail" resultType="boolean">
+		SELECT EXISTS (SELECT 1 FROM users WHERE email = #{email})
+	</select>
+
+	<!-- DB が採番した id を、渡された user の id に入れる -->
+	<insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+		INSERT INTO users (username, display_name, email, password_hash)
+		VALUES (#{username}, #{displayName}, #{email}, #{passwordHash})
+	</insert>
+
+</mapper>
