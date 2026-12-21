@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 |---|---|
 | 文書名 | SNS風アプリ 技術スタック |
-| 版 | 1.1 |
+| 版 | 1.2 |
 | 作成日 | 2026-12-17 |
 
 ## 改訂履歴
@@ -16,10 +16,11 @@
 |---|---|---|
 | 1.0 | 2026-12-17 | 初版を作成。Taskmanagement と同じ技術・同じ版にした |
 | 1.1 | 2026-12-17 | ポートを決定（Q-16）：画面 5174・サーバー 8082・DB 5433 |
+| 1.2 | 2026-12-21 | JPA を MyBatis に変更。Spring Security と JWT の部品を追加（Q-15 の一部を決定） |
 
 ---
 
-**方針：Taskmanagement と同じ技術・同じ版を使う。**
+**方針：Taskmanagement と同じ技術・同じ版を使う。** ただし、DB の読み書きは JPA ではなく MyBatis を使う。
 版の出どころは、Taskmanagement の README.md と docs/tech-stack.md。Taskmanagement にない部品は、入れる前に提案して許可を取る（下の「4. 追加する部品の候補」）。
 
 ## 1. システム構成
@@ -79,7 +80,9 @@
 | 開発の道具 | Gradle（Gradle Wrapper） | 9.8.2 | Java のプロジェクトを組み立て、部品を取ってくる（`./gradlew`） |
 | 開発の道具 | io.spring.dependency-management | 1.1.7 | 部品の版を、Spring Boot に合うものにそろえる |
 | 部品 | Spring Web MVC（組み込みの Apache Tomcat） | Spring Boot 4.1.2 に付属（Tomcat 11.0.27） | API（URL）を受け付ける |
-| 部品 | Spring Data JPA（Hibernate ORM） | Spring Boot 4.1.2 に付属（Hibernate 7.4.13.Final） | SQL をあまり書かずに、DB へのデータの保存・取得をする |
+| 部品 | MyBatis（mybatis-spring-boot-starter） | 4.1.0（MyBatis 本体は 3.5.19） | DB へのデータの保存・取得をする。SQL は自分で XML に書く。**Taskmanagement（JPA）とは違う点** |
+| 部品 | Spring Security | Spring Boot 4.1.2 に付属 | ログインの確認、パスワードの BCrypt での変換 |
+| 部品 | Spring Security OAuth2 Resource Server | Spring Boot 4.1.2 に付属 | JWT を作る・確かめる部品（`JwtEncoder`・`JwtDecoder`）を使う |
 | 部品 | Spring Boot Validation | Spring Boot 4.1.2 に付属 | 「1〜280文字」などの入力のルールを、サーバー側でチェックする |
 | 部品 | Flyway | 12.4.0 | テーブルを作る・変える SQL をファイルで管理する |
 | 部品 | PostgreSQL JDBC Driver | 42.7.14 | Java から PostgreSQL につなぐ |
@@ -96,12 +99,10 @@
 
 ## 4. 追加する部品の候補（未決。[Q-15](requirements.md#7-未決事項)）
 
-Taskmanagement にない機能（ログイン・画像・画面の URL）のために、次の部品が必要になる見込み。**まだ入れない。** 入れる前に提案し、許可を取ってから版を決めて、この表に書く。
+Taskmanagement にない機能（画像・画面の URL）のために、次の部品が必要になる見込み。**まだ入れない。** 入れる前に提案し、許可を取ってから版を決めて、この表に書く。
 
 | 場所 | 部品の候補 | 必要な理由 |
 |---|---|---|
-| バックエンド | Spring Security（spring-boot-starter-security） | ログインの確認、パスワードの BCrypt での変換 |
-| バックエンド | JWT を作る・確かめる部品（jjwt、または Spring Security OAuth2 Resource Server） | JWT 認証（[F01](features/F01_account.md)） |
 | バックエンド | AWS SDK for Java 2.x（S3） | S3 への画像の保存・削除、署名付き URL の作成（[F03](features/F03_image.md)） |
 | フロントエンド | 画面の URL を切り替える部品（React Router など） | `/posts/123`・`/users/taro_01` のように、画面ごとに URL を持つため（Taskmanagement は1画面だったので使っていない） |
 
@@ -117,9 +118,9 @@ Taskmanagement にない機能（ログイン・画像・画面の URL）のた�
 | 画面の大きさ | 横幅 1024 ピクセル以上（たたき台。[Q-14](requirements.md#7-未決事項)） |
 | AWS | S3 を使う（開発中も）。サーバーを AWS に置くかは未決（[Q-17](requirements.md#7-未決事項)） |
 
-## 6. 起動方法（予定）
+## 6. 起動方法
 
-Taskmanagement と同じ手順にする予定。プロジェクトを作ったら、実際の手順に直す。
+画面（`frontend`）はまだない。最初に1回だけ、JWT の鍵を作る必要がある（[README](../README.md#セットアップと起動)）。
 
 | 順番 | やること | コマンド | 実行する場所 |
 |---|---|---|---|
